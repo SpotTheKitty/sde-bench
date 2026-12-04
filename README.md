@@ -8,6 +8,7 @@ own README and license.
 | --- | --- | --- |
 | [`sdebench/`](sdebench/) | Does a coding agent fix bugs right the first time when it remembers the project's past decisions? 61 bug-fix tasks on a real codebase. | MIT |
 | [`supportbench/`](supportbench/) | Does a support agent use the product manuals and each customer's history correctly? Real Nextcloud 32 manuals plus per-customer support chats. | Scenario MIT, manuals CC BY 3.0 |
+| [`triagebench/`](triagebench/) | Does memory help a background agent? A cheap model triages an ordered stream of support tickets where customer rules, recurring issues, duplicates and a reorg are only in the stream's past. 100 hand-written tickets (smoke). | MIT |
 | [`broken-media/`](broken-media/) | Does a knowledge bank take odd, broken and huge files (damaged video, PDFs that crash the renderer, malformed Office files) without breaking? 26 files, one per problem found. Used by hindsight-system-evals, not AMB. | Per source: Apache-2.0, MIT, public domain (see its README) |
 
 This repo was `vectorize-io/sde-bench`; old links redirect here and sde-bench now lives in `sdebench/`.
