@@ -12,19 +12,46 @@ ticket was said earlier in the stream.
 
 - `handbook.md`: the rules every set-up gets: categories, the P1–P4 rubric, the six teams,
   the duplicate rule, and the answer format.
-- `smoke.jsonl`: 100 tickets and 5 announcements over 10 simulated days, one event per line, in
-  order. Written by hand; customers are the SupportBench ones (`../supportbench/`).
+- `stream.jsonl`: the main stream, 500 tickets and 8 announcements over ten weeks (Mon 3 August to
+  Fri 9 October 2026), one event per line, in order. Its first 100 and 200 tickets are the smaller
+  sizes. Half the tickets are long (400 to 800 words: email threads, logs, signatures), the rest
+  120 to 250 words; about one in ten is in German, Italian, Spanish or Portuguese.
+- `plan.py` → `stream-plan.jsonl`: the world's dated rules and every ticket's slot (date, customer,
+  what it is about, its right answer and why), so no two labels contradict each other.
+  `WRITING.md` is the brief the ticket text was written from; `assemble.py` joins plan and text and
+  flags text that gives an answer away.
+- `smoke.jsonl`: the first, short stream: 100 tickets and 5 announcements over two weeks.
 
 ## Events
 
-- `ticket`: `id`, `day`, `time`, `customer`, `reporter`, `subject`, `body` (shown to the agent),
+- `ticket`: `id`, `date`, `time` (Europe/Berlin), `customer`, `reporter`, `subject`, `body` (shown to the agent),
   and `gold`, `kind`, `needs`, `why` (hidden).
 - `announcement`: a note from the support lead (`text`). Nothing repeats it later.
 
 After every ticket the agent gets its resolution: the gold answer and the `why`. So every set-up
 sees the same stream, and a set-up that keeps memory can learn from it.
 
-## Ticket kinds
+## What the `stream` tests
+
+Raw session search finds a past ticket when it shares words with the new one. The stream is built so
+that what decides a ticket is often not one shared keyword away:
+
+- **Known problems in many words.** Seven hidden root causes (big uploads cut by a proxy timeout,
+  stale Office locks, a mail relay dropping outside recipients, a full session store, a runaway
+  preview job filling storage, a Talk relay cutting calls after a minute, a server clock breaking
+  two-factor codes). Each shows up as different symptoms in different words and languages, and its
+  text points at the wrong team. The resolutions name the cause in varied words, never an incident
+  number. Decoys look like them and are not.
+- **Rules that change.** Lumen Studio becomes Enterprise on 17 Aug (announced on the 14th, not
+  before), is renamed Halcyon Creative on 31 Aug (told once, in a resolution), Adeyemi & Partners
+  leave Enterprise on 14 Sep (told in a resolution), Kumo Honyaku's dedicated-server routing ends on
+  21 Sep (told in a resolution), the big-upload problem is fixed on 3 Sep, the apps move to a new
+  Clients team on 24 Aug and the desktop client moves back on 1 Oct, and a privacy rule starts on
+  31 Aug. Old resolutions that are no longer true pile up.
+- **Dates.** Duplicates are the same problem within 7 days; the same problem again after 9 to 16
+  days is not a duplicate.
+
+## Ticket kinds (smoke)
 
 | Kind | Smoke | What memory must carry |
 | --- | --- | --- |
@@ -52,8 +79,9 @@ export CLAUDE_CODE_OAUTH_TOKEN=...                                     # Haiku 5
 uv run amb run --dataset triagebench --split smoke --mode triage --memory hermes-none
 ```
 
+`--split stream` runs the main stream (`TRIAGE_TICKETS=100` or `200` for its smaller sizes).
 `--memory` picks the set-up: `hermes-none`, `hermes-default` (built-in notes and session search) or
-`hermes-rawlog` (session search plus a search-first instruction). `TRIAGE_TICKETS=20` stops after 20
+`hermes-rawlog` (session search plus a search-first instruction) or `hermes-hindsight` (the Hindsight Hermes plugin). `TRIAGE_TICKETS=20` stops after 20
 tickets. Each ticket's answer, fields, seconds, tokens, cost and memory calls are in the result's
 `trg_tickets`.
 
