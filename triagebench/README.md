@@ -12,9 +12,13 @@ ticket was said earlier in the stream.
 
 - `handbook.md`: the rules every set-up gets: categories, the P1–P4 rubric, the six teams,
   the duplicate rule, and the answer format.
-- `stream.jsonl`: the main stream, 500 tickets and 8 announcements over ten weeks (Mon 3 August to
-  Fri 9 October 2026), one event per line, in order. Its first 100 and 200 tickets are the smaller
-  sizes. Half the tickets are long (400 to 800 words: email threads, logs, signatures), the rest
+- `stream.jsonl`: the main stream, 1000 tickets and 12 announcements over twenty weeks (Mon 3 August
+  to Fri 18 December 2026), one event per line, in order. The splits `stream-100`, `stream-500` and
+  `stream-1000` are its first N tickets, so each size contains the smaller ones (the first 500 never
+  change). The second half adds a new recurring problem (search indexing, from 14 Oct), the mail
+  problem fixed (23 Oct), a new Enterprise customer, a customer moving to its own server and a
+  contract floor ending (both told only in a ticket's resolution), and a second reorg (Sharing joins
+  Collaboration on 16 Nov), on top of every rule of the first half. Half the tickets are long (400 to 800 words: email threads, logs, signatures), the rest
   120 to 250 words; about one in ten is in German, Italian, Spanish or Portuguese.
 - `plan.py` → `stream-plan.jsonl`: the world's dated rules and every ticket's slot (date, customer,
   what it is about, its right answer and why), so no two labels contradict each other.

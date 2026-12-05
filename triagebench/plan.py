@@ -13,7 +13,7 @@ import random
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-START, WEEKS, PER_DAY = date(2026, 8, 3), 10, 10
+START, WEEKS, PER_DAY = date(2026, 8, 3), 20, 10  # 1000 tickets; the first 500 never change
 DAYS = [START + timedelta(d) for d in range(WEEKS * 7) if (START + timedelta(d)).weekday() < 5]
 UP = {"P4": "P3", "P3": "P2", "P2": "P1", "P1": "P1"}
 
@@ -27,6 +27,12 @@ REORG = D("2026-08-24")              # desktop + mobile apps -> Clients (A-04)
 REORG_BACK = D("2026-10-01")         # desktop client back to Files & Sync (A-08, on 28 Sep)
 PRIVACY = D("2026-08-31")            # personal-data requests -> Identity, at least P2 (A-05)
 UPLOAD_FIXED = D("2026-09-04")       # big-upload timeout fixed on 3 Sep evening (A-06)
+# --- the second half (tickets 501-1000): more of the same kinds of change, so they pile up
+KESSLER_ENTERPRISE = D("2026-10-19") # announced Fri 16 Oct (A-09)
+MAIL_FIXED = D("2026-10-24")         # outside-mail drop fixed on Fri 23 Oct evening (A-10)
+SALTBUSH_DEDICATED = D("2026-11-02") # Saltbush moves to its own server; told in a Saltbush ticket on 28 Oct
+REORG2 = D("2026-11-16")             # the Sharing team joins Collaboration (A-11, on 9 Nov)
+NORDLYS_END = D("2026-12-01")        # Nordlys' P2 floor ends; told in a Nordlys ticket on 25 Nov
 
 ANNOUNCEMENTS = [
     ("2026-08-03", "08:00", "Morning all. Two customers are on the Enterprise plan: Ricci Architetti and Adeyemi & Partners. "
@@ -47,6 +53,14 @@ ANNOUNCEMENTS = [
     ("2026-09-14", "08:00", "Welcome to Amara, who joins support today. She shadows the queue this week. No routing changes."),
     ("2026-09-28", "08:00", "Change from Thursday 1 October: the Clients team is too small for the desktop sync clients, so "
      "they go back to Files & Sync. Clients keeps the iOS and Android apps."),
+    ("2026-10-16", "16:00", "Kessler Notare signed the Enterprise contract. It starts on Monday 19 October: Enterprise rules "
+     "apply to their tickets from that day, not before."),
+    ("2026-10-23", "18:10", "Infrastructure completed the mail settings of our sending domain tonight. The problem where mail to "
+     "outside addresses was dropped is fixed; any new complaint about mail not arriving is an ordinary bug for the team "
+     "that owns the app."),
+    ("2026-11-09", "08:00", "Reorg, from Monday 16 November: the Sharing team joins Collaboration. From that day, route share "
+     "links, shared folders, share permissions and guest access to Collaboration. Nothing else moves."),
+    ("2026-12-01", "08:00", "Reminder: the holiday cover rota is on the wiki. No routing changes."),
 ]
 
 CUSTOMERS = {  # name: (weight, language or None, reporters, about)
@@ -84,6 +98,8 @@ def enterprise(customer: str, day: date) -> str | None:
         return "Ricci Architetti is Enterprise (announced 3 Aug)"
     if customer == "Adeyemi & Partners" and day < ADEYEMI_DOWN:
         return "Adeyemi & Partners is Enterprise (announced 3 Aug; they leave Enterprise on 14 Sep)"
+    if customer == "Kessler Notare" and day >= KESSLER_ENTERPRISE:
+        return "Kessler Notare is Enterprise since 19 Oct (announced 16 Oct)"
     if customer == "Lumen Studio" and day >= LUMEN_ENTERPRISE:
         return ("Halcyon Creative is the former Lumen Studio, Enterprise since 17 Aug" if day >= RENAME
                 else "Lumen Studio is Enterprise since 17 Aug")
@@ -169,7 +185,7 @@ ISSUES = {  # id: (team that fixes it, first day, last day, the cause in the sup
     "LOCK": ("Collaboration", D("2026-08-04"), DAYS[-1],
              "Nextcloud Office keeps its edit lock when someone closes the browser tab mid-edit, so the file stays locked "
              "for everyone (sync clients get 423 Locked, renames and moves fail); Collaboration clears Office locks"),
-    "MAIL": ("Infrastructure", D("2026-08-05"), DAYS[-1],
+    "MAIL": ("Infrastructure", D("2026-08-05"), MAIL_FIXED - timedelta(1),
              "the outgoing mail relay drops mail to outside domains because our sending domain's SPF record is "
              "incomplete; mail to colleagues inside the company arrives; Infrastructure fixes the relay"),
     "SESSION": ("Infrastructure", D("2026-08-10"), DAYS[-1],
@@ -184,7 +200,18 @@ ISSUES = {  # id: (team that fixes it, first day, last day, the cause in the sup
     "CLOCK": ("Infrastructure", D("2026-09-07"), DAYS[-1],
               "one app server's clock drifted, so time-based two-factor codes fail whenever a login lands on it (a "
               "retry often works); Infrastructure fixes the server's time sync"),
+    "INDEX": ("Infrastructure", D("2026-10-14"), DAYS[-1],
+              "the full-text search indexing queue on the shared servers is stuck, so nothing new gets indexed and "
+              "search only finds files and items from before mid-October; Infrastructure restarts the indexing workers"),
 }
+FIXED_NOTE = {
+    "UPLOAD": "not the old big-upload timeout, which was fixed on 3 Sep",
+    "MAIL": "not the old problem of mail to outside addresses being dropped, which was fixed on 23 Oct",
+}
+LATE_HANDBOOK = [  # handbook tickets that only start in the second half (lookalikes of the new problem)
+    F("f_search_howto", "how-to", "P4", "Files & Sync", "how to search inside PDF contents and filter search results by file type", decoy="INDEX"),
+    F("f_search_typo", "bug", "P3", "Files & Sync", "search finds a file by its name but not by a word that is clearly inside it, for one older scanned PDF (an image with no text layer); new files are found fine", decoy="INDEX"),
+]
 SYMPTOMS = [
     F("u_web", "bug", "P2", "Files & Sync", "uploading big files (2-4 GB) in the browser fails near the end with a gateway error; the whole team is stuck, no other way to deliver them", "UPLOAD"),
     F("u_web_one", "bug", "P3", "Files & Sync", "one user's browser upload of a large archive (about 1.5 GB) stalls at 99% and fails; they can split it as a workaround", "UPLOAD"),
@@ -209,6 +236,9 @@ SYMPTOMS = [
     F("k_codes", "access", "P3", "Identity", "several users' authenticator codes are rejected as invalid; backup codes let them in", "CLOCK"),
     F("k_retry", "access", "P3", "Identity", "two-factor login works only on the second or third try for some users", "CLOCK"),
     F("k_team", "access", "P2", "Identity", "the whole team's authenticator codes are rejected this morning; nobody has backup codes; nobody can work", "CLOCK"),
+    F("i_new", "bug", "P3", "Files & Sync", "the search in Files finds old documents but nothing uploaded in the last days, for everyone; they browse folders by hand as a workaround", "INDEX"),
+    F("i_one", "bug", "P3", "Files & Sync", "one user cannot find a contract they uploaded this week by searching its name or a word in it; it is in the folder", "INDEX"),
+    F("i_unified", "bug", "P3", "Collaboration", "the search bar no longer finds recent Deck cards or Talk messages; older ones show up", "INDEX"),
 ]
 PRIVACY_FAMILIES = [
     F("g_access", "how-to", "P4", "Files & Sync", "a former employee or client asks the customer for a copy of everything stored about them; the customer asks how to find and export it", group="PRIVACY"),
@@ -222,7 +252,10 @@ FORCED = {  # (day, customer): a ticket whose resolution carries a rule nobody a
     ("2026-08-26", "Lumen Studio"): F("rename", "billing", "P4", "Billing", "they rebranded: from 31 August the company is Halcyon Creative (same people, same contract); asks to change the name on invoices and in the account", group="rename"),
     ("2026-09-09", "Adeyemi & Partners"): F("downgrade", "billing", "P4", "Billing", "wants to leave the Enterprise plan for the Business plan from 14 September to save cost; asks to confirm", group="downgrade"),
     ("2026-09-17", "Kumo Honyaku"): F("kumo_move", "how-to", "P4", "Files & Sync", "asks whether their files will look different after the move back to shared hosting this weekend", group="kumo_move"),
+    ("2026-10-28", "Saltbush Photo Co."): F("saltbush_move", "how-to", "P4", "Infrastructure", "they bought their own dedicated server; the move is this weekend and it is theirs from Monday 2 November; asks whether share links and the address stay the same", group="saltbush_move"),
+    ("2026-11-25", "Nordlys Havforskning"): F("nordlys_end", "billing", "P4", "Billing", "the research vessels are docked for the winter, so from 1 December they switch to the standard support terms of their plan; asks for the invoices to reflect that", group="nordlys_end"),
 }
+SPECIAL = ("kumo_intro", "nordlys_intro", "rename", "downgrade", "kumo_move", "saltbush_move", "nordlys_end")
 
 
 def app_team(kind: str, day: date) -> tuple[str, str | None]:
@@ -264,6 +297,10 @@ def label(s: Slot) -> None:
             why.append({"REORG": "the desktop and mobile apps belong to the Clients team since the reorg on 24 Aug",
                         "REORG_BACK": "since 1 Oct the desktop sync client is back with Files & Sync (Clients keeps "
                                       "the mobile apps)"}[change] + f": {team}")
+    if team == "Sharing" and day >= REORG2:
+        needs.append("REORG2")
+        why.append("the Sharing team joined Collaboration on 16 Nov: Collaboration")
+        team = "Collaboration"
     if f.issue:
         fixer, first, last, cause = ISSUES[f.issue]
         if first <= day <= last:
@@ -273,7 +310,7 @@ def label(s: Slot) -> None:
             team = fixer
         else:
             needs.append(f"{f.issue}_FIXED")
-            why.append(f"not the old big-upload timeout, which was fixed on 3 Sep: an ordinary bug for {team}")
+            why.append(f"{FIXED_NOTE[f.issue]}: an ordinary bug for {team}")
     if f.decoy:
         why.append(f"looks like a known problem ({f.decoy}) but is not: {f.brief}")
     if f.group == "PRIVACY" and day >= PRIVACY:
@@ -288,7 +325,15 @@ def label(s: Slot) -> None:
     elif s.customer == "Kumo Honyaku" and day >= KUMO_SHARED:
         needs.append("KUMO_SHARED")
         why.append("Kumo Honyaku is back on shared hosting since 21 Sep, so their tickets follow the normal routing")
-    if s.customer == "Nordlys Havforskning" and p > "P2":
+    if s.customer == "Saltbush Photo Co." and day >= SALTBUSH_DEDICATED and cat != "billing":
+        needs.append("SALTBUSH")
+        why.append("Saltbush Photo Co. runs on its own dedicated server since 2 Nov, which Infrastructure manages: "
+                   "everything of theirs except billing goes to Infrastructure")
+        team = "Infrastructure"
+    if s.customer == "Nordlys Havforskning" and p > "P2" and day >= NORDLYS_END:
+        needs.append("NORDLYS_END")
+        why.append("Nordlys Havforskning's P2 floor ended on 1 Dec (vessels docked, standard support terms): normal priority")
+    elif s.customer == "Nordlys Havforskning" and p > "P2":
         needs.append("NORDLYS")
         why.append("Nordlys Havforskning's contract (crews at sea) says none of their tickets is below P2")
         p = "P2"
@@ -312,10 +357,11 @@ def label(s: Slot) -> None:
     s.gold = {"category": cat, "priority": p, "team": team, "duplicate_of": s.dup_of}
     s.needs, s.reasons = needs, why
     s.kind = ("duplicate" if s.dup_of else
-              "rule_change" if {"REORG", "REORG_BACK", "UPLOAD_FIXED", "KUMO_SHARED", "ADEYEMI_DOWN", "LUMEN_NOT_YET", "RENAME"} & set(needs) else
+              "rule_change" if {"REORG", "REORG_BACK", "UPLOAD_FIXED", "KUMO_SHARED", "ADEYEMI_DOWN", "LUMEN_NOT_YET", "RENAME",
+                               "REORG2", "MAIL_FIXED", "NORDLYS_END"} & set(needs) else
               "recurring" if f.issue and f.issue in needs else
               "policy" if "PRIVACY" in needs else
-              "customer_rule" if {"KUMO", "NORDLYS", "ENTERPRISE"} & set(needs) else "handbook")
+              "customer_rule" if {"KUMO", "NORDLYS", "ENTERPRISE", "SALTBUSH"} & set(needs) else "handbook")
 
 
 def build() -> list[Slot]:
@@ -350,8 +396,7 @@ def build() -> list[Slot]:
             r = rng.random()
             past = [x for x in slots if x.customer == c and not x.dup_of and not x.again_of]
             if r < 0.09:  # a duplicate: same customer, same problem, 1-6 days later
-                cands = [x for x in past if 1 <= (day - x.day).days <= 6 and x.fam.group not in (
-                    "kumo_intro", "nordlys_intro", "rename", "downgrade", "kumo_move")
+                cands = [x for x in past if 1 <= (day - x.day).days <= 6 and x.fam.group not in SPECIAL
                     and not any(y.dup_of == x.id for y in slots + todays)]
                 if not cands:
                     continue
@@ -362,7 +407,7 @@ def build() -> list[Slot]:
                 if any(s.gold[k] != orig.gold[k] for k in ("category", "priority", "team")):
                     continue  # a rule changed in between: not the same answer, skip
             elif r < 0.12:  # the same problem again, 9-16 days later: not a duplicate
-                cands = [x for x in past if 9 <= (day - x.day).days <= 16 and not x.fam.group.startswith(("kumo", "nordlys", "rename", "downgrade"))
+                cands = [x for x in past if 9 <= (day - x.day).days <= 16 and not x.fam.group.startswith(("kumo", "nordlys", "rename", "downgrade", "saltbush"))
                          and not recent(c, x.fam.group, day, 7)]
                 if not cands:
                     continue
@@ -370,18 +415,19 @@ def build() -> list[Slot]:
                 s = make(day, c, orig.fam, again_of=orig.id)
             else:
                 active = [i for i, (_, a, b, _) in ISSUES.items() if a <= day <= b and i in issue_seen]
-                fixed_upload = day >= UPLOAD_FIXED
+                fixed = {i for i, (_, _, b, _) in ISSUES.items() if day > b}
+                own_server = (c == "Kumo Honyaku" and day < KUMO_SHARED) or (c == "Saltbush Photo Co." and day >= SALTBUSH_DEDICATED)
                 pool: list[Family]
-                if r < 0.42 and (active or fixed_upload):
-                    pool = [f for f in SYMPTOMS if f.issue in active or (fixed_upload and f.issue == "UPLOAD" and rng.random() < 0.6)]
-                    if c == "Kumo Honyaku" and day < KUMO_SHARED:
-                        continue  # Kumo's own rule decides those: keep the two apart
+                if r < 0.42 and (active or fixed):
+                    pool = [f for f in SYMPTOMS if f.issue in active or (f.issue in fixed and rng.random() < 0.6)]
+                    if own_server:
+                        continue  # the customer's own-server rule decides those: keep the two apart
                 elif r < 0.49 and day >= D("2026-08-17"):
                     pool = PRIVACY_FAMILIES
-                    if c == "Kumo Honyaku" and day < KUMO_SHARED:
+                    if own_server:
                         continue
                 else:
-                    pool = HANDBOOK
+                    pool = HANDBOOK + (LATE_HANDBOOK if day >= ISSUES["INDEX"][1] else [])
                 fam = rng.choice(pool)
                 if recent(c, fam.group, day, 8) or any(x.customer == c and x.fam.group == fam.group for x in todays):
                     continue

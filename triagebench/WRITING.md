@@ -55,7 +55,7 @@ this team, and any rule used (Enterprise, an arrangement for this customer, a te
 problem). It must be enough for someone to apply the same rule next time.
 
 - For the first ticket of a known problem (`first_of_issue`) and for the slots that carry a rule
-  nobody announces (`family` kumo_intro, nordlys_intro, rename, downgrade, kumo_move), state the rule
+  nobody announces (`family` kumo_intro, nordlys_intro, rename, downgrade, kumo_move, saltbush_move, nordlys_end), state the rule
   fully and clearly.
 - After that, refer to the known problem in your own words, differently each time (the cause, an
   effect, a nickname the team uses, "same as last week's" ...). Never an incident number.
