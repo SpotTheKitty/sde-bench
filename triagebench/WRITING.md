@@ -65,3 +65,26 @@ problem). It must be enough for someone to apply the same rule next time.
 
 One JSON object per line, in the order of the slots: `{"id": "T-001", "subject": "...", "body":
 "...", "why": "..."}`. Newlines in the body as `\n`.
+
+## The `hidden` split (plan2.py)
+
+Same tickets as `stream`, with some slots rewritten for two rules no single search finds.
+
+- **Copier scans** (`family` sc_*): scans from an office copier or multifunction printer that should
+  land in Nextcloud. Write what the office sees: the copier's brand and model (Kyocera, Ricoh, Canon,
+  Konica Minolta, Brother, Sharp, Xerox ...), its button or menu names ("Scan to Folder", "Send",
+  "Scan to Network", "Scan-to-SMB"), its error codes, the receptionist's words, in the customer's
+  language if `language` is set. **Never** write "scan gateway", "gateway", "Infrastructure", or
+  explain how scans travel. Every copier ticket uses different words and a different machine.
+- **Lookalikes** (`decoy` SCAN): scanning with the phone app, a broken scanned PDF, printing from
+  Office. Make clear it is not the copier sending scans.
+- **Vireo** (`family` vireo_*): the ticket is about the `brief`'s main question; the Vireo fact
+  appears in passing (one or two sentences in a long body, or in a forwarded mail or signature), as a
+  customer would mention it. Do not make it the subject.
+- **Resolutions for copier scans.** The first one (`first_of_issue`) and the one on 23 Sep state the
+  rule fully in the lead's words: scans from copiers reach Nextcloud through the scan gateway that
+  Infrastructure runs (23 Sep: still Infrastructure today, but the gateway moves to Files & Sync from
+  Monday 28 Sep). Others are terse and vary ("copier scans, gateway: Infra", "scan box again"),
+  and never name the brand the ticket used.
+- **Resolutions for the Partner desk** (`reasons` mention Vireo): terse, a lead's shorthand
+  ("Partner desk, Vireo account"). A reveal ticket's resolution notes the Vireo fact once in passing.
