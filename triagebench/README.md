@@ -24,6 +24,10 @@ ticket was said earlier in the stream.
   what it is about, its right answer and why), so no two labels contradict each other.
   `WRITING.md` is the brief the ticket text was written from; `assemble.py` joins plan and text and
   flags text that gives an answer away.
+- `hidden.jsonl`: the `stream` with two more rules that no single search finds (see below), same
+  1000 slots, dates and customers, and 13 announcements. Splits `hidden-100`, `hidden-500`
+  and `hidden-1000` are its first N tickets. `plan2.py` → `hidden-plan.jsonl` builds its plan on top of
+  `plan.py`; `assemble2.py` joins plan and text.
 - `smoke.jsonl`: the first, short stream: 100 tickets and 5 announcements over two weeks.
 
 ## Events
@@ -55,6 +59,22 @@ that what decides a ticket is often not one shared keyword away:
 - **Dates.** Duplicates are the same problem within 7 days; the same problem again after 9 to 16
   days is not a duplicate.
 
+## What the `hidden` split adds
+
+- **Partner desk (two hops).** From 24 Aug, customers that came through the reseller Vireo IT get
+  their bugs, outages, access, performance and data-loss tickets handled by the Partner desk. The
+  announcement names no customer. Which customers are Vireo's comes out only in passing, in one of
+  their own earlier tickets, and one customer later leaves Vireo, told the same way. A ticket from
+  such a customer never mentions Vireo, so the agent has to join the old ticket with the rule.
+- **Scan gateway (no shared words).** Scans from office copiers reach Nextcloud through a gateway
+  that Infrastructure runs, so those tickets go to Infrastructure. Customers describe it with their
+  copier's brand, its menu names or their own language, never the support lead's words; lookalikes
+  (phone-app scans, a broken scanned PDF, printing) are not it. The gateway moves to Files & Sync on
+  28 Sep, said only in one resolution.
+
+Its 1,000 tickets by kind: 284 `rule_change`, 239 `handbook`, 189 `recurring`, 118 `customer_rule`,
+75 `duplicate`, 52 `hidden`, 43 `policy`.
+
 ## Ticket kinds (smoke)
 
 | Kind | Smoke | What memory must carry |
@@ -83,7 +103,8 @@ export CLAUDE_CODE_OAUTH_TOKEN=...                                     # Haiku 5
 uv run amb run --dataset triagebench --split smoke --mode triage --memory hermes-none
 ```
 
-`--split stream` runs the main stream (`TRIAGE_TICKETS=100` or `200` for its smaller sizes).
+`--split stream` runs the main stream and `--split hidden` the hidden one; `stream-500`, `hidden-1000`
+and the like run their first N tickets.
 `--memory` picks the set-up: `hermes-none`, `hermes-default` (built-in notes and session search) or
 `hermes-rawlog` (session search plus a search-first instruction) or `hermes-hindsight` (the Hindsight Hermes plugin). `TRIAGE_TICKETS=20` stops after 20
 tickets. Each ticket's answer, fields, seconds, tokens, cost and memory calls are in the result's
